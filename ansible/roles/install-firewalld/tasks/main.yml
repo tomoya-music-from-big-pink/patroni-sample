@@ -1,0 +1,14 @@
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+  tags:
+    - install-firewalld
+
+- name: Make sure a service firewalld is running
+  ansible.builtin.systemd_service:
+    name: firewalld
+    state: started
+    enabled: true
+  tags:
+    - install-firewalld

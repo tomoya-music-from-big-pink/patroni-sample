@@ -1,0 +1,42 @@
+- name: Install HAProxy
+  ansible.builtin.dnf:
+    name: haproxy
+    state: present
+  tags:
+    - install-haproxy
+
+- name: Permanently enable http service, also enable it immediately if possible
+  ansible.posix.firewalld:
+    service: http
+    state: enabled
+    permanent: true
+    immediate: true
+  tags:
+    - install-haproxy
+
+- name: Permanently enable https service, also enable it immediately if possible
+  ansible.posix.firewalld:
+    service: https
+    state: enabled
+    permanent: true
+    immediate: true
+  tags:
+    - install-haproxy
+
+- name: Permit traffic in default zone on port 5000/tcp
+  ansible.posix.firewalld:
+    port: 5000/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-haproxy
+
+- name: Make sure a service HAProxy is running
+  ansible.builtin.systemd_service:
+    name: haproxy
+    state: started
+    enabled: true
+  tags:
+    - install-haproxy
+  

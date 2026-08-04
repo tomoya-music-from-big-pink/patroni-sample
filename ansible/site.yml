@@ -1,0 +1,24 @@
+- hosts: all
+  remote_user: lima
+  become: true
+  become_method: sudo
+  roles:
+    - upgrade-all-packages
+    - install-development-tools
+    - install-firewalld
+
+- hosts: postgresql
+  remote_user: lima
+  become: true
+  become_method: sudo
+  roles:
+    - install-postgresql
+    - install-patroni
+    - install-etcd
+
+- hosts: haproxy
+  remote_user: lima
+  become: true
+  become_method: sudo
+  roles:
+    - install-haproxy

@@ -1,0 +1,56 @@
+vmType: qemu
+os: Linux
+arch: aarch64
+
+images:
+  - location: "https://repo.almalinux.org/almalinux/9/cloud/aarch64/images/AlmaLinux-9-GenericCloud-latest.aarch64.qcow2"
+    arch: aarch64
+
+cpus: 2
+memory: "4GiB"
+disk: "20GiB"
+
+# lima: shared ネットワークでホストおよびVM間通信を有効化
+# 固定MACアドレスによりNetworkManagerで静的IPを設定する
+networks:
+  - lima: shared
+    macAddress: "52:55:55:00:00:12"
+
+containerd:
+  system: false
+  user: false
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux
+      NM_FILE="/etc/NetworkManager/system-connections/lima-static.nmconnection"
+      cat > "${NM_FILE}" << 'NMEOF'
+      [connection]
+      id=lima-static
+      type=ethernet
+      autoconnect=true
+
+      [ethernet]
+      mac-address=52:55:55:00:00:12
+
+      [ipv4]
+      method=manual
+      addresses=192.168.105.102/24
+      gateway=192.168.105.1
+      dns=8.8.8.8;
+
+      [ipv6]
+      method=ignore
+      addr-gen-mode=default
+      NMEOF
+      chmod 600 "${NM_FILE}"
+      nmcli connection reload
+      for i in $(seq 1 10); do
+        nmcli connection up lima-static && break || sleep 3
+      done
+
+ssh:
+  localPort: 60003
+  loadDotSSHPubKeys: true
