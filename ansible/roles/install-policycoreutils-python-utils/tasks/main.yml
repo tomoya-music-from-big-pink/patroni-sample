@@ -1,0 +1,6 @@
+- name: Install policycoreutils-python-util package
+  ansible.builtin.dnf:
+    name: policycoreutils-python-utils
+    state: present
+  tags:
+    - install-policycoreutils-python-utils
