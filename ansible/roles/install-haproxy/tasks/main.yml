@@ -32,6 +32,37 @@
   tags:
     - install-haproxy
 
+- name: Permit traffic in default zone on port 7000/tcp
+  ansible.posix.firewalld:
+    port: 7000/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-haproxy
+
+- name: Upload HAProxy configuration
+  ansible.builtin.copy:
+    src: haproxy.cfg
+    dest: /etc/haproxy/
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-haproxy
+
+- name: Allow HAProxy to listen on tcp port
+  community.general.seport:
+    ports: "{{ item }}"
+    proto: tcp
+    setype: http_port_t
+    state: present
+  with_items:
+    - 5000
+    - 7000
+  tags:
+    - install-haproxy
+
 - name: Make sure a service HAProxy is running
   ansible.builtin.systemd_service:
     name: haproxy
