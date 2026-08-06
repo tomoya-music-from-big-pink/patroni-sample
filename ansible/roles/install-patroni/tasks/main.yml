@@ -14,3 +14,50 @@
     name: patroni[etcd3]
   tags:
     - install-patroni
+
+- name: Permit traffic in default zone on port 8008/tcp
+  ansible.posix.firewalld:
+    port: 8008/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-patroni
+
+- name: Create directory for Patroni
+  ansible.builtin.file:
+    path: /etc/patroni/
+    state: directory
+    owner: postgres
+    group: postgres
+  tags:
+    - install-patroni
+
+- name: Upload patroni.yml
+  ansible.builtin.template:
+    src: templates/patroni.yml.jinja2
+    dest: /etc/patroni/patroni.yml
+    owner: postgres
+    group: postgres
+    mode: 0644
+  tags:
+    - install-patroni
+
+- name: Upload service file for Patroni
+  ansible.builtin.copy:
+    src: patroni.service
+    dest: /etc/systemd/system/
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-patroni
+
+- name: Make sure a service patroni is running
+  ansible.builtin.systemd_service:
+    name: patroni
+    state: started
+    daemon_reload: true
+    enabled: true
+  tags:
+    - install-patroni
