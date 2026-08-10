@@ -1,5 +1,5 @@
 - hosts: all
-  remote_user: lima
+  remote_user: "{{ ansible_ssh_user }}"
   become: true
   become_method: sudo
   roles:
@@ -8,7 +8,7 @@
     - install-firewalld
 
 - hosts: postgresql
-  remote_user: lima
+  remote_user: "{{ ansible_ssh_user }}"
   become: true
   become_method: sudo
   roles:
@@ -17,7 +17,7 @@
     - install-etcd
 
 - hosts: haproxy
-  remote_user: lima
+  remote_user: "{{ ansible_ssh_user }}"
   become: true
   become_method: sudo
   roles:
