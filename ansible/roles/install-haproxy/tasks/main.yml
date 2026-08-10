@@ -31,6 +31,7 @@
     immediate: true
   with_items:
     - 5000/tcp
+    - 5001/tcp
     - 7000/tcp
   tags:
     - install-haproxy
@@ -53,6 +54,7 @@
     state: present
   with_items:
     - 5000
+    - 5001
     - 7000
   tags:
     - install-haproxy
