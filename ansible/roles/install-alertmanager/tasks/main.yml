@@ -1,0 +1,95 @@
+- name: Ensure group "alertmanager" exists
+  ansible.builtin.group:
+    name: alertmanager
+    state: present
+  tags:
+    - install-alertmanager
+
+- name: Add the user 'alertmanager'
+  ansible.builtin.user:
+    name: alertmanager
+    group: alertmanager
+    state: present
+    shell: /sbin/nologin
+  tags:
+    - install-alertmanager
+
+- name: Download Alertmanager
+  ansible.builtin.get_url:
+    url: https://github.com/prometheus/alertmanager/releases/download/v0.33.1/alertmanager-0.33.1.linux-arm64.tar.gz
+    dest: /tmp/
+  tags:
+    - install-alertmanager
+
+- name: Unarchive Alertmanager
+  ansible.builtin.unarchive:
+    src: /tmp/alertmanager-0.33.1.linux-arm64.tar.gz
+    dest: /tmp/
+    remote_src: true
+  tags:
+    - install-alertmanager
+
+- name: Create directory for Alertmanager
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: alertmanager
+    group: alertmanager
+    mode: 0755
+  with_items:
+    - /etc/alertmanager/
+    - /var/lib/alertmanager/
+  tags:
+    - install-alertmanager
+
+- name: Copy Alertmanager files
+  ansible.builtin.copy:
+    src: "/tmp/alertmanager-0.33.1.linux-arm64/{{ item }}"
+    dest: /usr/local/bin
+    owner: alertmanager
+    group: alertmanager
+    mode: 0755
+    remote_src: true
+  with_items:
+    - alertmanager
+    - amtool
+  tags:
+    - install-alertmanager
+
+- name: Copy alertmanager.yml
+  ansible.builtin.copy:
+    src: alertmanager.yml
+    dest: /etc/alertmanager/
+    owner: alertmanager
+    group: alertmanager
+    mode: 0644
+  tags:
+    - install-alertmanager
+
+- name: Copy service file of Alertmanager
+  ansible.builtin.copy:
+    src: alertmanager.service
+    dest: /etc/systemd/system/
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-alertmanager
+
+- name: Make sure a service Alertmanager is running
+  ansible.builtin.systemd_service:
+    name: alertmanager
+    state: started
+    daemon_reload: true
+    enabled: true
+  tags:
+    - install-alertmanager
+
+- name: Permit traffic in default zone for Alertmanager
+  ansible.posix.firewalld:
+    port: 9093/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-alertmanager
