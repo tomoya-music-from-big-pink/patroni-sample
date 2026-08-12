@@ -37,7 +37,7 @@ provision:
 
       [ipv4]
       method=manual
-      addresses=192.168.105.110/24
+      addresses=192.168.105.111/24
       gateway=192.168.105.1
       dns=8.8.8.8;
 
