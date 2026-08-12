@@ -1,0 +1,95 @@
+- name: Ensure group "prometheus" exists
+  ansible.builtin.group:
+    name: prometheus
+    state: present
+  tags:
+    - install-prometheus
+
+- name: Add the user 'prometheus'
+  ansible.builtin.user:
+    name: prometheus
+    group: prometheus
+    state: present
+    shell: /sbin/nologin
+  tags:
+    - install-prometheus
+
+- name: Download Prometheus
+  ansible.builtin.get_url:
+    url: https://github.com/prometheus/prometheus/releases/download/v3.13.2/prometheus-3.13.2.linux-arm64.tar.gz
+    dest: /tmp/
+  tags:
+    - install-prometheus
+
+- name: Unarchive Prometheus
+  ansible.builtin.unarchive:
+    src: /tmp/prometheus-3.13.2.linux-arm64.tar.gz
+    dest: /tmp/
+    remote_src: true
+  tags:
+    - install-prometheus
+
+- name: Create directory for Prometheus
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: prometheus
+    group: prometheus
+    mode: 0755
+  with_items:
+    - /etc/prometheus/
+    - /var/lib/prometheus/
+  tags:
+    - install-prometheus
+
+- name: Copy Prometheus files
+  ansible.builtin.copy:
+    src: "/tmp/prometheus-3.13.2.linux-arm64/{{ item }}"
+    dest: /usr/local/bin
+    owner: prometheus
+    group: prometheus
+    mode: 0755
+    remote_src: true
+  with_items:
+    - prometheus
+    - promtool
+  tags:
+    - install-prometheus
+
+- name: Copy prometheus.yml
+  ansible.builtin.copy:
+    src: prometheus.yml
+    dest: /etc/prometheus/
+    owner: prometheus
+    group: prometheus
+    mode: 0644
+  tags:
+    - install-prometheus
+
+- name: Copy service file of Prometheus
+  ansible.builtin.copy:
+    src: prometheus.service
+    dest: /etc/systemd/system/
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-prometheus
+
+- name: Make sure a service Prometheus is running
+  ansible.builtin.systemd_service:
+    name: prometheus
+    state: started
+    daemon_reload: true
+    enabled: true
+  tags:
+    - install-prometheus
+
+- name: Permit traffic in default zone for Prometheus
+  ansible.posix.firewalld:
+    port: 9090/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-prometheus
