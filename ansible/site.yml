@@ -23,3 +23,13 @@
   roles:
     - install-haproxy
     - install-policycoreutils-python-utils
+    - install-keepalived
+
+- hosts: monitoring
+  remote_user: "{{ ansible_ssh_user }}"
+  become: true
+  become_method: sudo
+  roles:
+    - install-prometheus
+    - install-grafana
+    - install-alertmanager
