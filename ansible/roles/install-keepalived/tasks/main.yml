@@ -1,0 +1,63 @@
+- name: Install keepalived
+  ansible.builtin.dnf:
+    name: keepalived
+    state: present
+  tags:
+    - install-keepalived
+
+- name: Upload kernel parameter configuration
+  ansible.builtin.copy:
+    src: 10-keepalived.conf
+    dest: /etc/sysctl.d/
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-keepalived
+
+- name: Create directory for monitoring script
+  ansible.builtin.file:
+    path: /etc/keepalived/scripts/
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+  tags:
+    - install-keepalived
+
+- name: Upload script to check HAProxy process
+  ansible.builtin.copy:
+    src: check_haproxy.sh
+    dest: /etc/keepalived/scripts/
+    owner: root
+    group: root
+    mode: 0755
+  tags:
+    - install-keepalived
+
+- name: Upload keepalived.conf
+  ansible.builtin.copy:
+    src: "keepalived.{{ ansible_default_ipv4.address }}.conf"
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: 0644
+  tags:
+    - install-keepalived
+
+- name: Permit ospf traffic
+  ansible.posix.firewalld:
+    protocol: vrrp
+    permanent: true
+    state: enabled
+    immediate: true
+  tags:
+    - install-keepalived
+
+- name: Make sure a service keepalived is running
+  ansible.builtin.systemd_service:
+    name: keepalived
+    state: started
+    enabled: true
+  tags:
+    - install-keepalived
