@@ -12,15 +12,11 @@
 # create table
   ```
   $ psql testdb
-  # CREATE TABLE member (id SERIAL PRIMARY KEY, name VARCHAR(20) NOT NULL);
+  # CREATE TABLE member (id BIGINT PRIMARY KEY, name VARCHAR(20) NOT NULL);
   ```
 
 # insert sample data
   ```
   $ psql -U testrole testdb
-  # INSERT INTO member (name) VALUES ('aaa');
-  # INSERT INTO member (name) VALUES ('bbb');
-  # INSERT INTO member (name) VALUES ('ccc');
-  # INSERT INTO member (name) VALUES ('ddd');
-  # INSERT INTO member (name) VALUES ('eee');
+  # INSERT INTO member (id, name) SELECT i, 'member_' || i FROM generate_series(1, 1000) AS i;
   ```
