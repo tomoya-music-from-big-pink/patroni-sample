@@ -67,6 +67,24 @@
   tags:
     - install-haproxy
 
+- name: Insert lines for HAProxy log
+  ansible.builtin.blockinfile:
+    path: /etc/rsyslog.conf
+    block: |
+      $ModLoad imudp
+      $UDPServerRun 514
+      local0.* /var/log/haproxy.log
+    insertafter: EOF
+  tags:
+    - install-haproxy
+
+- name: Reload rsyslog
+  ansible.builtin.systemd_service:
+    name: rsyslog
+    state: restarted
+  tags:
+    - install-haproxy
+
 - name: Make sure a service HAProxy is running
   ansible.builtin.systemd_service:
     name: haproxy
