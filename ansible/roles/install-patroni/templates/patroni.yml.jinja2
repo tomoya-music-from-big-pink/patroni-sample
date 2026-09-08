@@ -25,7 +25,6 @@
           hot_standby: "on"
           max_wal_senders: 10
           max_replication_slots: 10
-
     initdb:
       - encoding: UTF8
       - data-checksums
@@ -48,3 +47,9 @@
       superuser:
         username: postgres
         password: postgres
+    parameters:
+        logging_collector: 'on'
+        log_destination: 'stderr'
+        log_statement: 'ddl'
+        log_filename: 'postgresql-%Y-%m-%d.log'
+        log_directory: 'log'
